@@ -150,6 +150,40 @@ try {
   assert.equal(initial.webgl2, true, 'Three.js created a WebGL2 context');
   assert.equal(initial.horizontalOverflow, false, 'desktop layout has no horizontal overflow');
 
+  await evaluate("document.querySelector('#motion-toggle').click(); document.querySelector('#scene canvas').focus();");
+  await delay(120);
+  const canvasBeforeKeyboard = await evaluate("document.querySelector('#scene canvas').toDataURL()");
+  const arrowHandled = await evaluate(`(() => {
+    const canvas = document.querySelector('#scene canvas');
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+    canvas.dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  const canvasAfterOrbit = await evaluate("document.querySelector('#scene canvas').toDataURL()");
+  assert.equal(arrowHandled, true, 'arrow-key orbit prevents page navigation while the viewport is focused');
+  assert.notEqual(canvasAfterOrbit, canvasBeforeKeyboard, 'arrow-key orbit changes the rendered view');
+
+  const zoomInHandled = await evaluate(`(() => {
+    const event = new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true });
+    document.querySelector('#scene canvas').dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  const canvasAfterZoomIn = await evaluate("document.querySelector('#scene canvas').toDataURL()");
+  assert.equal(zoomInHandled, true, 'plus-key zoom is handled in the focused viewport');
+  assert.notEqual(canvasAfterZoomIn, canvasAfterOrbit, 'plus-key zoom changes the rendered view');
+
+  const zoomOutHandled = await evaluate(`(() => {
+    const event = new KeyboardEvent('keydown', { key: '-', bubbles: true, cancelable: true });
+    document.querySelector('#scene canvas').dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  const canvasAfterZoomOut = await evaluate("document.querySelector('#scene canvas').toDataURL()");
+  assert.equal(zoomOutHandled, true, 'minus-key zoom is handled in the focused viewport');
+  assert.notEqual(canvasAfterZoomOut, canvasAfterZoomIn, 'minus-key zoom changes the rendered view');
+
   await evaluate(`(() => {
     const shape = document.querySelector('#shape-select');
     shape.value = 'knot';
