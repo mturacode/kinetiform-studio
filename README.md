@@ -5,7 +5,7 @@ A browser-based workshop for making procedural 3D sculptures. Shape, twist, pale
 ## What is in the first slice
 
 - Three procedural forms: Bloom, Knot, and Ribbon
-- Orbitable Three.js viewport with live geometry, material, and backdrop controls
+- Orbitable Three.js viewport with live geometry, material, lighting, and backdrop controls
 - Seeded randomize and reproducible share URLs
 - PNG and GLB export
 - Responsive, keyboard-friendly controls and reduced-motion support
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. To verify unit behaviour, production compilation, and the real browser interaction flow:
+Open the local URL printed by Vite. `npm run verify` also runs a real Chromium browser check; install a system Chromium at `/usr/bin/chromium`, `/usr/bin/google-chrome`, or `/usr/bin/google-chrome-stable` first. To verify unit behaviour, production compilation, and the real browser interaction flow:
 
 ```bash
 npm run verify
