@@ -31,8 +31,9 @@ export function createStudioScene(container, initialState) {
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.domElement.setAttribute('aria-label', 'Interactive 3D sculpture. Drag to orbit and scroll to zoom.');
-  renderer.domElement.setAttribute('role', 'img');
+  renderer.domElement.setAttribute('aria-label', 'Kinetiform 3D sculpture viewport');
+  renderer.domElement.setAttribute('aria-describedby', 'view-keyboard-help');
+  renderer.domElement.setAttribute('role', 'application');
   renderer.domElement.tabIndex = 0;
   renderer.domElement.className = 'scene-canvas';
   container.append(renderer.domElement);
@@ -51,6 +52,44 @@ export function createStudioScene(container, initialState) {
   controls.maxDistance = 8.5;
   controls.maxPolarAngle = Math.PI * 0.82;
   controls.update();
+
+  function handleViewportKeydown(event) {
+    const orbitStep = Math.PI / 36;
+    const zoomStep = 0.35;
+    const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+
+    switch (event.key) {
+      case 'ArrowLeft':
+        spherical.theta += orbitStep;
+        break;
+      case 'ArrowRight':
+        spherical.theta -= orbitStep;
+        break;
+      case 'ArrowUp':
+        spherical.phi = Math.max(0.12, spherical.phi - orbitStep);
+        break;
+      case 'ArrowDown':
+        spherical.phi = Math.min(Math.PI * 0.82, spherical.phi + orbitStep);
+        break;
+      case '+':
+      case '=':
+        spherical.radius = Math.max(controls.minDistance, spherical.radius - zoomStep);
+        break;
+      case '-':
+      case '_':
+        spherical.radius = Math.min(controls.maxDistance, spherical.radius + zoomStep);
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    spherical.makeSafe();
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
+    camera.lookAt(controls.target);
+    controls.update();
+  }
+  renderer.domElement.addEventListener('keydown', handleViewportKeydown);
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   const roomEnvironment = new RoomEnvironment();
@@ -198,6 +237,7 @@ export function createStudioScene(container, initialState) {
       disposed = true;
       window.cancelAnimationFrame(animationFrame);
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('keydown', handleViewportKeydown);
       controls.dispose();
       clearSculpture();
       floor.geometry.dispose();

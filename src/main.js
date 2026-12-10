@@ -118,7 +118,7 @@ app.innerHTML = `
         <div class="scene-corner scene-corner-top"><span>FIG. 01</span><span>GENERATIVE STUDY</span></div>
         <div class="scene-titleplate"><span class="titleplate-line"></span><span id="scene-caption">A soft study in repetition</span></div>
         <div class="scene-footer">
-          <div class="scene-instruction"><span class="drag-icon" aria-hidden="true">⌖</span><span>DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM</span></div>
+          <div id="view-keyboard-help" class="scene-instruction"><span class="drag-icon" aria-hidden="true">⌖</span><span>ARROWS OR DRAG TO ORBIT <i>·</i> +/- OR SCROLL TO ZOOM</span></div>
           <div class="seed-readout"><span>SEED</span><strong id="seed-readout">008167</strong></div>
         </div>
       </div>

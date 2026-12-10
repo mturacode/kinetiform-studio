@@ -12,7 +12,7 @@ Kinetiform Studio is a no-account, browser-based workshop for making original pr
 - Share URL: serializes supported settings into the query string and restores them on load.
 - Export PNG: downloads the current rendered view.
 - Export GLB: downloads the current editable mesh with its material.
-- Responsive layout, labelled controls, keyboard-accessible actions, and reduced-motion support.
+- Responsive layout, labelled controls, keyboard-accessible orbit/zoom and actions, and reduced-motion support.
 
 ## Domain model
 

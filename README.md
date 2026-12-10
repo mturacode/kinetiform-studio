@@ -5,7 +5,7 @@ A browser-based workshop for making procedural 3D sculptures. Shape, twist, pale
 ## What is in the first slice
 
 - Three procedural forms: Bloom, Knot, and Ribbon
-- Orbitable Three.js viewport with live geometry, material, lighting, and backdrop controls
+- Orbitable Three.js viewport with keyboard and pointer camera controls, plus live geometry, material, lighting, and backdrop controls
 - Seeded randomize and reproducible share URLs
 - PNG and GLB export
 - Responsive, keyboard-friendly controls and reduced-motion support
