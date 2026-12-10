@@ -7,8 +7,8 @@
 - [x] Add public-seam tests and confirm RED before implementation.
 - [x] Implement the smallest usable end-to-end slice.
 - [x] Verify unit tests, production build, and real browser behaviour.
-- [ ] Review the final diff and obtain independent findings tied to exact HEAD and patch-id.
-- [ ] Create and push only a private repository under `mturacode`; do not change visibility or deploy.
+- [x] Review the final diff and obtain independent findings tied to exact HEAD and patch-id.
+- [x] Create and push only a private repository under `mturacode`; do not change visibility or deploy.
 
 ## Throughput checkpoint
 
