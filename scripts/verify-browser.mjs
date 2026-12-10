@@ -136,11 +136,16 @@ try {
       canvasHeight: canvas.height,
       webgl2: !!canvas.getContext('webgl2'),
       horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+      externalStyleImports: Array.from(document.styleSheets).flatMap((sheet) => {
+        try { return Array.from(sheet.cssRules).filter((rule) => rule.type === 3).map((rule) => rule.href); }
+        catch { return []; }
+      }).filter((href) => new URL(href, window.location.href).origin !== window.location.origin),
     };
   })()`);
   assert.match(initial.title, /Kinetiform Studio/);
   assert.equal(initial.selectedShape, 'bloom');
   assert.equal(initial.shape, 'Bloom');
+  assert.deepEqual(initial.externalStyleImports, [], 'the built app has no external CSS/font requests');
   assert.ok(initial.canvasWidth > 200 && initial.canvasHeight > 200, 'the renderer has a real-sized canvas');
   assert.equal(initial.webgl2, true, 'Three.js created a WebGL2 context');
   assert.equal(initial.horizontalOverflow, false, 'desktop layout has no horizontal overflow');
