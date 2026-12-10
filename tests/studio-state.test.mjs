@@ -16,12 +16,14 @@ test('normalizes invalid controls to safe defaults and clamps supported ranges',
     color: 'url(javascript:alert(1))',
     finish: 'liquid-gold',
     backdrop: 'flashing',
+    lighting: 2.7,
     seed: -12,
     motion: 'yes',
   }), {
     ...DEFAULT_STUDIO_STATE,
     petals: 14,
     twist: 1,
+    lighting: 1.4,
   });
 
   assert.deepEqual(normalizeStudioState({
@@ -31,6 +33,7 @@ test('normalizes invalid controls to safe defaults and clamps supported ranges',
     color: '#ABCDEF',
     finish: 'matte',
     backdrop: 'sand',
+    lighting: 0.75,
     seed: 9001,
     motion: false,
   }), {
@@ -40,6 +43,7 @@ test('normalizes invalid controls to safe defaults and clamps supported ranges',
     color: '#abcdef',
     finish: 'matte',
     backdrop: 'sand',
+    lighting: 0.75,
     seed: 9001,
     motion: false,
   });
@@ -53,6 +57,7 @@ test('share URL round-trips every supported setting without losing the base rout
     color: '#a03ced',
     finish: 'matte',
     backdrop: 'violet',
+    lighting: 0.83,
     seed: 9001,
     motion: false,
   };

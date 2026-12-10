@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -40,7 +40,7 @@ const previewUrl = `http://127.0.0.1:${previewPort}`;
 const browserDir = await mkdtemp(join(tmpdir(), 'kinetiform-chromium-'));
 const downloadDir = join(browserDir, 'downloads');
 const screenshotPath = join(tmpdir(), 'kinetiform-verification.png');
-await import('node:fs/promises').then(({ mkdir }) => mkdir(downloadDir));
+await mkdir(downloadDir);
 const vite = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(previewPort), '--strictPort'], {
   cwd: root,
   stdio: 'ignore',
@@ -152,11 +152,14 @@ try {
     const twist = document.querySelector('#twist-control');
     twist.value = '0.67';
     twist.dispatchEvent(new Event('input', { bubbles: true }));
+    const lighting = document.querySelector('#lighting-control');
+    lighting.value = '1.25';
+    lighting.dispatchEvent(new Event('input', { bubbles: true }));
     const finish = document.querySelector('#finish-select');
     finish.value = 'matte';
     finish.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
-  await waitFor(async () => evaluate("document.querySelector('#shape-name').textContent === 'Knot' && document.querySelector('#twist-readout').textContent.includes('0.67')"), 'live shape controls');
+  await waitFor(async () => evaluate("document.querySelector('#shape-name').textContent === 'Knot' && document.querySelector('#twist-readout').textContent.includes('0.67') && document.querySelector('#lighting-readout').textContent.includes('1.25')"), 'live shape and lighting controls');
   assert.equal(await evaluate("document.querySelector('#finish-select').value"), 'matte');
 
   const seedBefore = await evaluate("document.querySelector('#seed-readout').textContent");
@@ -167,6 +170,7 @@ try {
   const shared = new URL(sharedUrl);
   assert.equal(shared.searchParams.get('shape'), await evaluate("document.querySelector('#shape-select').value"));
   assert.equal(shared.searchParams.get('finish'), await evaluate("document.querySelector('#finish-select').value"));
+  assert.equal(shared.searchParams.get('lighting'), '1.25');
   assert.ok(shared.searchParams.get('seed'), 'share URL contains the deterministic seed');
 
   await evaluate("document.querySelector('#export-png').click()");
