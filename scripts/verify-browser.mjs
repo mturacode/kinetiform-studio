@@ -65,13 +65,21 @@ async function evaluate(expression) {
   return result.result?.value;
 }
 
+async function capturePage() {
+  const screenshot = await send('Page.captureScreenshot', { format: 'png' });
+  return Buffer.from(screenshot.data, 'base64');
+}
+
+const completedDownloads = new Set();
 async function waitForDownload(extension) {
   return waitFor(async () => {
     const files = await readdir(downloadDir);
-    const name = files.find((file) => file.endsWith(extension) && !file.endsWith('.crdownload'));
+    const name = files.find((file) => file.endsWith(extension) && !file.endsWith('.crdownload') && !completedDownloads.has(file));
     if (!name) return false;
     const bytes = await readFile(join(downloadDir, name));
-    return bytes.length > 256 ? { name, bytes } : false;
+    if (bytes.length <= 256) return false;
+    completedDownloads.add(name);
+    return { name, bytes };
   }, `${extension} download`);
 }
 
@@ -150,40 +158,6 @@ try {
   assert.equal(initial.webgl2, true, 'Three.js created a WebGL2 context');
   assert.equal(initial.horizontalOverflow, false, 'desktop layout has no horizontal overflow');
 
-  await evaluate("document.querySelector('#motion-toggle').click(); document.querySelector('#scene canvas').focus();");
-  await delay(120);
-  const canvasBeforeKeyboard = await evaluate("document.querySelector('#scene canvas').toDataURL()");
-  const arrowHandled = await evaluate(`(() => {
-    const canvas = document.querySelector('#scene canvas');
-    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
-    canvas.dispatchEvent(event);
-    return event.defaultPrevented;
-  })()`);
-  await delay(120);
-  const canvasAfterOrbit = await evaluate("document.querySelector('#scene canvas').toDataURL()");
-  assert.equal(arrowHandled, true, 'arrow-key orbit prevents page navigation while the viewport is focused');
-  assert.notEqual(canvasAfterOrbit, canvasBeforeKeyboard, 'arrow-key orbit changes the rendered view');
-
-  const zoomInHandled = await evaluate(`(() => {
-    const event = new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true });
-    document.querySelector('#scene canvas').dispatchEvent(event);
-    return event.defaultPrevented;
-  })()`);
-  await delay(120);
-  const canvasAfterZoomIn = await evaluate("document.querySelector('#scene canvas').toDataURL()");
-  assert.equal(zoomInHandled, true, 'plus-key zoom is handled in the focused viewport');
-  assert.notEqual(canvasAfterZoomIn, canvasAfterOrbit, 'plus-key zoom changes the rendered view');
-
-  const zoomOutHandled = await evaluate(`(() => {
-    const event = new KeyboardEvent('keydown', { key: '-', bubbles: true, cancelable: true });
-    document.querySelector('#scene canvas').dispatchEvent(event);
-    return event.defaultPrevented;
-  })()`);
-  await delay(120);
-  const canvasAfterZoomOut = await evaluate("document.querySelector('#scene canvas').toDataURL()");
-  assert.equal(zoomOutHandled, true, 'minus-key zoom is handled in the focused viewport');
-  assert.notEqual(canvasAfterZoomOut, canvasAfterZoomIn, 'minus-key zoom changes the rendered view');
-
   await evaluate(`(() => {
     const shape = document.querySelector('#shape-select');
     shape.value = 'knot';
@@ -200,6 +174,40 @@ try {
   })()`);
   await waitFor(async () => evaluate("document.querySelector('#shape-name').textContent === 'Knot' && document.querySelector('#twist-readout').textContent.includes('0.67') && document.querySelector('#lighting-readout').textContent.includes('1.25')"), 'live shape and lighting controls');
   assert.equal(await evaluate("document.querySelector('#finish-select').value"), 'matte');
+
+  await evaluate("document.querySelector('#motion-toggle').click(); document.querySelector('#scene canvas').focus();");
+  await delay(120);
+  const screenshotBeforeKeyboard = await capturePage();
+  const arrowHandled = await evaluate(`(() => {
+    const canvas = document.querySelector('#scene canvas');
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+    canvas.dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  assert.equal(arrowHandled, true, 'arrow-key orbit prevents page navigation while the viewport is focused');
+  const screenshotAfterOrbit = await capturePage();
+  assert.notDeepEqual(screenshotAfterOrbit, screenshotBeforeKeyboard, 'arrow-key orbit changes the rendered view');
+
+  const zoomInHandled = await evaluate(`(() => {
+    const event = new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true });
+    document.querySelector('#scene canvas').dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  assert.equal(zoomInHandled, true, 'plus-key zoom is handled in the focused viewport');
+  const screenshotAfterZoomIn = await capturePage();
+  assert.notDeepEqual(screenshotAfterZoomIn, screenshotAfterOrbit, 'plus-key zoom changes the rendered view');
+
+  const zoomOutHandled = await evaluate(`(() => {
+    const event = new KeyboardEvent('keydown', { key: '-', bubbles: true, cancelable: true });
+    document.querySelector('#scene canvas').dispatchEvent(event);
+    return event.defaultPrevented;
+  })()`);
+  await delay(120);
+  assert.equal(zoomOutHandled, true, 'minus-key zoom is handled in the focused viewport');
+  const screenshotAfterZoomOut = await capturePage();
+  assert.notDeepEqual(screenshotAfterZoomOut, screenshotAfterZoomIn, 'minus-key zoom changes the rendered view');
 
   const seedBefore = await evaluate("document.querySelector('#seed-readout').textContent");
   await evaluate("document.querySelector('#randomize').click()");
